@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MemStream Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/modern-normalize/2.0.0/modern-normalize.min.css" integrity="sha512-B8d9L7qjJMBUplkNb2GCGbh8e+i44seF5FrM6ZiKKpyRFK11R0Ogh59u1JtBQT5gL9nCm+ykZ5qvJhlXxJv0Pg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <h1>MemStream Predictive Context Dashboard</h1>
+      <p>Observe how predictive context pre-loading keeps conversations instant and insightful.</p>
+    </header>
+
+    <main>
+      <section class="metrics">
+        <article class="metric-card">
+          <h2>Cache Hit Rate</h2>
+          <p id="metric-hit-rate">--%</p>
+          <span class="target">Target: 75%+</span>
+        </article>
+        <article class="metric-card">
+          <h2>Avg Response Time</h2>
+          <p id="metric-response-time">-- ms</p>
+          <span class="target">Target: &lt;100ms</span>
+        </article>
+        <article class="metric-card">
+          <h2>Contexts Pre-Loaded</h2>
+          <p id="metric-preloaded">--</p>
+          <span class="target">Live Count</span>
+        </article>
+        <article class="metric-card">
+          <h2>Prediction Accuracy</h2>
+          <p id="metric-accuracy">--%</p>
+          <span class="target">Higher is better</span>
+        </article>
+      </section>
+
+      <section class="charts">
+        <div class="chart" id="response-chart">
+          <header>
+            <h3>Response Time Comparison</h3>
+            <p>Traditional RAG vs MemStream with cache boosts</p>
+          </header>
+          <canvas id="response-time-canvas" height="160"></canvas>
+        </div>
+
+        <div class="chart" id="memory-graph">
+          <header>
+            <h3>Memory Graph</h3>
+            <p>Connections between predicted memories</p>
+          </header>
+          <div class="graph-placeholder">Graph renders in real-time</div>
+        </div>
+
+        <div class="chart" id="heat-map">
+          <header>
+            <h3>Daily Memory Heat Map</h3>
+            <p>Intensity of usage across the 24 hour cycle</p>
+          </header>
+          <div class="heatmap-grid" id="heatmap-grid"></div>
+        </div>
+
+        <div class="chart" id="prediction-confidence">
+          <header>
+            <h3>Prediction Confidence</h3>
+            <p>Confidence levels for the warm cache</p>
+          </header>
+          <div class="confidence-meter">
+            <div class="confidence-fill" id="confidence-fill"></div>
+          </div>
+          <div class="cache-status" id="cache-status">Cache status: --</div>
+        </div>
+      </section>
+
+      <section class="comparison">
+        <header>
+          <h2>Traditional RAG vs MemStream</h2>
+          <p>Demonstrate the delta in speed and cost.</p>
+        </header>
+        <div class="split">
+          <div class="split-column" id="rag-column">
+            <h3>Traditional RAG</h3>
+            <div class="loader"></div>
+            <p class="delay">2.4s average response</p>
+            <p>Query Count: <span id="rag-queries">0</span></p>
+          </div>
+          <div class="split-column highlight" id="memstream-column">
+            <h3>MemStream</h3>
+            <div class="instant">⚡ Instant</div>
+            <p class="hit" id="cache-hit-message">Awaiting query...</p>
+            <p>Query Count: <span id="memstream-queries">0</span></p>
+            <p class="savings">Cost Savings: <span id="cost-savings">--</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="live-predictions">
+        <header>
+          <h2>Live Prediction Feed</h2>
+          <p>As the user types, we highlight warm cache hits.</p>
+        </header>
+        <div class="live-panel">
+          <div class="current-user" id="current-user">Currently pre-loading contexts for: --</div>
+          <ol id="prediction-list" class="prediction-list"></ol>
+          <div class="user-query">
+            <label for="query-input">Simulate user query</label>
+            <input id="query-input" placeholder="Type a question..." />
+          </div>
+        </div>
+      </section>
+
+      <section class="decay-visualisation">
+        <header>
+          <h2>Memory Decay Visualisation</h2>
+          <p>Hover to see how priority fades and stabilises.</p>
+        </header>
+        <div class="decay-grid" id="decay-grid"></div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" integrity="sha384-yXBHsjkl3Y8Z9mXxapdZ/ZA6Pvw8tdNFC6HL8J8Z9QoKAnkxbBRXcEogtNoT8ci2" crossorigin="anonymous"></script>
+    <script src="dashboard.js" type="module"></script>
+  </body>
+</html>
