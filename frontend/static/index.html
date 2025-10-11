@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReSage - Personal Life Second Brain</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .memory-card {
+            transition: all 0.3s ease;
+        }
+        .memory-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .chat-container {
+            height: calc(100vh - 300px);
+        }
+        .message-bubble {
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .priority-high { border-left: 4px solid #ef4444; }
+        .priority-medium { border-left: 4px solid #f59e0b; }
+        .priority-low { border-left: 4px solid #10b981; }
+        .priority-urgent { border-left: 4px solid #dc2626; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-brain text-3xl"></i>
+                    <h1 class="text-3xl font-bold">ReSage</h1>
+                    <span class="text-sm bg-white bg-opacity-20 px-2 py-1 rounded-full">Second Brain</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="addMemoryBtn" class="bg-white text-purple-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>Add Memory
+                    </button>
+                    <button id="addGoalBtn" class="bg-white text-purple-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-target mr-2"></i>Add Goal
+                    </button>
+                    <button id="addTaskBtn" class="bg-white text-purple-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-tasks mr-2"></i>Add Task
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                <i class="fas fa-memory text-3xl text-purple-600 mb-2"></i>
+                <h3 class="text-2xl font-bold text-gray-800" id="totalMemories">0</h3>
+                <p class="text-gray-600">Memories</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                <i class="fas fa-target text-3xl text-blue-600 mb-2"></i>
+                <h3 class="text-2xl font-bold text-gray-800" id="activeGoals">0</h3>
+                <p class="text-gray-600">Active Goals</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                <i class="fas fa-tasks text-3xl text-green-600 mb-2"></i>
+                <h3 class="text-2xl font-bold text-gray-800" id="pendingTasks">0</h3>
+                <p class="text-gray-600">Pending Tasks</p>
+            </div>
+            <div class="bg-white rounded-lg shadow-lg p-6 text-center">
+                <i class="fas fa-chart-line text-3xl text-orange-600 mb-2"></i>
+                <h3 class="text-2xl font-bold text-gray-800" id="completionRate">0%</h3>
+                <p class="text-gray-600">Completion Rate</p>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="bg-white rounded-lg shadow-lg mb-8">
+            <div class="bg-gray-50 px-6 py-4 rounded-t-lg border-b">
+                <h2 class="text-xl font-bold text-gray-800">
+                    <i class="fas fa-comments mr-2 text-purple-600"></i>
+                    Chat with Your Memory
+                </h2>
+                <p class="text-sm text-gray-600">Ask questions about your thoughts, goals, and experiences</p>
+            </div>
+
+            <div id="chatMessages" class="chat-container overflow-y-auto p-6 space-y-4">
+                <div class="text-center text-gray-500 py-8">
+                    <i class="fas fa-robot text-4xl mb-4"></i>
+                    <p>Start chatting with your personal memory! Try asking:</p>
+                    <div class="mt-4 space-y-2 text-sm">
+                        <p class="bg-gray-100 p-2 rounded">"What ideas did I have about improving my garden?"</p>
+                        <p class="bg-gray-100 p-2 rounded">"What are my current goals?"</p>
+                        <p class="bg-gray-100 p-2 rounded">"What tasks do I need to complete?"</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t p-4">
+                <div class="flex space-x-3">
+                    <input type="text" id="chatInput" placeholder="Ask about your memories, goals, or thoughts..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <button id="sendBtn" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Tabs -->
+        <div class="bg-white rounded-lg shadow-lg">
+            <div class="border-b">
+                <nav class="flex space-x-8 px-6">
+                    <button class="tab-btn active py-4 px-2 border-b-2 border-purple-600 text-purple-600 font-medium" data-tab="memories">
+                        <i class="fas fa-memory mr-2"></i>Memories
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="goals">
+                        <i class="fas fa-target mr-2"></i>Goals
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="tasks">
+                        <i class="fas fa-tasks mr-2"></i>Tasks
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="search">
+                        <i class="fas fa-search mr-2"></i>Search
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Memories Tab -->
+            <div id="memoriesTab" class="tab-content p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Recent Memories</h3>
+                    <button id="searchMemoriesBtn" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                        <i class="fas fa-search mr-2"></i>Search Memories
+                    </button>
+                </div>
+                <div id="memoriesList" class="space-y-4">
+                    <!-- Memories will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Goals Tab -->
+            <div id="goalsTab" class="tab-content p-6 hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Your Goals</h3>
+                </div>
+                <div id="goalsList" class="space-y-4">
+                    <!-- Goals will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Tasks Tab -->
+            <div id="tasksTab" class="tab-content p-6 hidden">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Your Tasks</h3>
+                </div>
+                <div id="tasksList" class="space-y-4">
+                    <!-- Tasks will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Search Tab -->
+            <div id="searchTab" class="tab-content p-6 hidden">
+                <div class="mb-4">
+                    <h3 class="text-lg font-semibold mb-4">Search Your Memory</h3>
+                    <div class="flex space-x-3">
+                        <input type="text" id="searchInput" placeholder="Search for memories, ideas, or experiences..." class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        <select id="memoryTypeFilter" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="">All Types</option>
+                            <option value="note">Notes</option>
+                            <option value="idea">Ideas</option>
+                            <option value="task">Tasks</option>
+                            <option value="goal">Goals</option>
+                            <option value="experience">Experiences</option>
+                        </select>
+                        <button id="searchBtn" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="searchResults" class="space-y-4">
+                    <!-- Search results will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Memory Modal -->
+    <div id="memoryModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Add Memory</h3>
+                <button id="closeMemoryModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="memoryForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Title (optional)</label>
+                    <input type="text" id="memoryTitle" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Give your memory a title">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Content</label>
+                    <textarea id="memoryContent" rows="4" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="What do you want to remember?" required></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Type</label>
+                        <select id="memoryType" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="note">Note</option>
+                            <option value="idea">Idea</option>
+                            <option value="experience">Experience</option>
+                            <option value="reminder">Reminder</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                        <select id="memoryPriority" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tags (comma-separated)</label>
+                    <input type="text" id="memoryTags" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="work, personal, important">
+                </div>
+                <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors">
+                    <i class="fas fa-save mr-2"></i>Save Memory
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Goal Modal -->
+    <div id="goalModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Add Goal</h3>
+                <button id="closeGoalModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="goalForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Goal Title</label>
+                    <input type="text" id="goalTitle" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="What do you want to achieve?" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea id="goalDescription" rows="3" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Describe your goal in detail" required></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Target Date</label>
+                        <input type="date" id="goalTargetDate" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                        <select id="goalPriority" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-target mr-2"></i>Set Goal
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="taskModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Add Task</h3>
+                <button id="closeTaskModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="taskForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Task Title</label>
+                    <input type="text" id="taskTitle" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="What needs to be done?" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea id="taskDescription" rows="3" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Additional details about the task"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Due Date</label>
+                        <input type="date" id="taskDueDate" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                        <select id="taskPriority" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                    <i class="fas fa-tasks mr-2"></i>Add Task
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-8 text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+            <p class="text-lg font-semibold text-gray-800">Processing...</p>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTab = 'memories';
+        let dashboardData = {};
+
+        // DOM elements
+        const addMemoryBtn = document.getElementById('addMemoryBtn');
+        const addGoalBtn = document.getElementById('addGoalBtn');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const memoryModal = document.getElementById('memoryModal');
+        const goalModal = document.getElementById('goalModal');
+        const taskModal = document.getElementById('taskModal');
+        const closeMemoryModal = document.getElementById('closeMemoryModal');
+        const closeGoalModal = document.getElementById('closeGoalModal');
+        const closeTaskModal = document.getElementById('closeTaskModal');
+        const memoryForm = document.getElementById('memoryForm');
+        const goalForm = document.getElementById('goalForm');
+        const taskForm = document.getElementById('taskForm');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const memoryTypeFilter = document.getElementById('memoryTypeFilter');
+        const searchResults = document.getElementById('searchResults');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        // Tab elements
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Event listeners
+        addMemoryBtn.addEventListener('click', () => memoryModal.classList.remove('hidden'));
+        addGoalBtn.addEventListener('click', () => goalModal.classList.remove('hidden'));
+        addTaskBtn.addEventListener('click', () => taskModal.classList.remove('hidden'));
+        closeMemoryModal.addEventListener('click', () => memoryModal.classList.add('hidden'));
+        closeGoalModal.addEventListener('click', () => goalModal.classList.add('hidden'));
+        closeTaskModal.addEventListener('click', () => taskModal.classList.add('hidden'));
+        memoryForm.addEventListener('submit', addMemory);
+        goalForm.addEventListener('submit', addGoal);
+        taskForm.addEventListener('submit', addTask);
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        searchBtn.addEventListener('click', searchMemories);
+
+        // Tab switching
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                switchTab(tab);
+            });
+        });
+
+        function switchTab(tab) {
+            // Update tab buttons
+            tabBtns.forEach(btn => {
+                btn.classList.remove('active', 'border-purple-600', 'text-purple-600');
+                btn.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            const activeBtn = document.querySelector(`[data-tab="${tab}"]`);
+            activeBtn.classList.add('active', 'border-purple-600', 'text-purple-600');
+            activeBtn.classList.remove('border-transparent', 'text-gray-500');
+
+            // Update tab content
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`${tab}Tab`).classList.remove('hidden');
+            
+            currentTab = tab;
+            
+            // Load tab data
+            if (tab === 'memories') loadMemories();
+            else if (tab === 'goals') loadGoals();
+            else if (tab === 'tasks') loadTasks();
+        }
+
+        // Memory functions
+        async function addMemory(e) {
+            e.preventDefault();
+            showLoading(true);
+
+            try {
+                const formData = new FormData();
+                formData.append('content', document.getElementById('memoryContent').value);
+                formData.append('title', document.getElementById('memoryTitle').value);
+                formData.append('memory_type', document.getElementById('memoryType').value);
+                formData.append('tags', document.getElementById('memoryTags').value);
+                formData.append('priority', document.getElementById('memoryPriority').value);
+
+                const response = await fetch('/api/memory', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Failed to add memory');
+
+                const result = await response.json();
+                showMessage('success', 'Memory added successfully!');
+                memoryForm.reset();
+                memoryModal.classList.add('hidden');
+                loadDashboard();
+                loadMemories();
+
+            } catch (error) {
+                console.error('Add memory error:', error);
+                showMessage('error', 'Failed to add memory');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function addGoal(e) {
+            e.preventDefault();
+            showLoading(true);
+
+            try {
+                const formData = new FormData();
+                formData.append('title', document.getElementById('goalTitle').value);
+                formData.append('description', document.getElementById('goalDescription').value);
+                formData.append('target_date', document.getElementById('goalTargetDate').value);
+                formData.append('priority', document.getElementById('goalPriority').value);
+
+                const response = await fetch('/api/goal', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Failed to add goal');
+
+                showMessage('success', 'Goal added successfully!');
+                goalForm.reset();
+                goalModal.classList.add('hidden');
+                loadDashboard();
+                loadGoals();
+
+            } catch (error) {
+                console.error('Add goal error:', error);
+                showMessage('error', 'Failed to add goal');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function addTask(e) {
+            e.preventDefault();
+            showLoading(true);
+
+            try {
+                const formData = new FormData();
+                formData.append('title', document.getElementById('taskTitle').value);
+                formData.append('description', document.getElementById('taskDescription').value);
+                formData.append('due_date', document.getElementById('taskDueDate').value);
+                formData.append('priority', document.getElementById('taskPriority').value);
+
+                const response = await fetch('/api/task', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Failed to add task');
+
+                showMessage('success', 'Task added successfully!');
+                taskForm.reset();
+                taskModal.classList.add('hidden');
+                loadDashboard();
+                loadTasks();
+
+            } catch (error) {
+                console.error('Add task error:', error);
+                showMessage('error', 'Failed to add task');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Chat functions
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            addChatMessage('user', message);
+            chatInput.value = '';
+
+            try {
+                const formData = new FormData();
+                formData.append('message', message);
+
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Chat failed');
+
+                const result = await response.json();
+                addChatMessage('ai', result.response, result.relevant_memories);
+
+            } catch (error) {
+                console.error('Chat error:', error);
+                addChatMessage('ai', 'Sorry, I encountered an error. Please try again.');
+            }
+        }
+
+        function addChatMessage(sender, message, relevantMemories = []) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fade-in flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+            const bubbleClass = sender === 'user' 
+                ? 'bg-purple-600 text-white' 
+                : 'bg-gray-200 text-gray-800';
+
+            let memoriesHtml = '';
+            if (relevantMemories && relevantMemories.length > 0) {
+                memoriesHtml = `
+                    <div class="mt-2 text-xs text-gray-600">
+                        <strong>Related memories:</strong>
+                        ${relevantMemories.slice(0, 3).map(mem => `
+                            <div class="mt-1">
+                                <i class="fas fa-memory mr-1"></i>
+                                ${mem.title || mem.content.substring(0, 50)}...
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            messageDiv.innerHTML = `
+                <div class="message-bubble ${bubbleClass} px-4 py-2 rounded-lg">
+                    <p>${message}</p>
+                    ${memoriesHtml}
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Search functions
+        async function searchMemories() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            showLoading(true);
+
+            try {
+                const formData = new FormData();
+                formData.append('query', query);
+                formData.append('memory_types', memoryTypeFilter.value);
+                formData.append('limit', '20');
+
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('Search failed');
+
+                const result = await response.json();
+                displaySearchResults(result.memories, result.query);
+
+            } catch (error) {
+                console.error('Search error:', error);
+                showMessage('error', 'Search failed');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displaySearchResults(memories, query) {
+            if (memories.length === 0) {
+                searchResults.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fas fa-search text-4xl mb-4"></i>
+                        <p>No memories found for "${query}"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            searchResults.innerHTML = `
+                <div class="mb-4">
+                    <h4 class="font-semibold text-gray-800">Found ${memories.length} memories for "${query}"</h4>
+                </div>
+                ${memories.map(memory => createMemoryCard(memory)).join('')}
+            `;
+        }
+
+        // Data loading functions
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard');
+                const data = await response.json();
+                dashboardData = data;
+
+                document.getElementById('totalMemories').textContent = data.memory_stats.total_memories || 0;
+                document.getElementById('activeGoals').textContent = data.active_goals.length;
+                document.getElementById('pendingTasks').textContent = data.pending_tasks.length;
+                document.getElementById('completionRate').textContent = 
+                    Math.round((data.memory_stats.task_completion_rate || 0) * 100) + '%';
+
+            } catch (error) {
+                console.error('Failed to load dashboard:', error);
+            }
+        }
+
+        async function loadMemories() {
+            try {
+                const response = await fetch('/api/memories?limit=20');
+                const data = await response.json();
+                
+                const memoriesList = document.getElementById('memoriesList');
+                if (data.memories.length === 0) {
+                    memoriesList.innerHTML = `
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-memory text-4xl mb-4"></i>
+                            <p>No memories yet. Add your first memory!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                memoriesList.innerHTML = data.memories.map(memory => createMemoryCard(memory)).join('');
+
+            } catch (error) {
+                console.error('Failed to load memories:', error);
+            }
+        }
+
+        async function loadGoals() {
+            try {
+                const response = await fetch('/api/goals');
+                const data = await response.json();
+                
+                const goalsList = document.getElementById('goalsList');
+                if (data.goals.length === 0) {
+                    goalsList.innerHTML = `
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-target text-4xl mb-4"></i>
+                            <p>No goals yet. Set your first goal!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                goalsList.innerHTML = data.goals.map(goal => createGoalCard(goal)).join('');
+
+            } catch (error) {
+                console.error('Failed to load goals:', error);
+            }
+        }
+
+        async function loadTasks() {
+            try {
+                const response = await fetch('/api/tasks');
+                const data = await response.json();
+                
+                const tasksList = document.getElementById('tasksList');
+                if (data.tasks.length === 0) {
+                    tasksList.innerHTML = `
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-tasks text-4xl mb-4"></i>
+                            <p>No tasks yet. Add your first task!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                tasksList.innerHTML = data.tasks.map(task => createTaskCard(task)).join('');
+
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+            }
+        }
+
+        // Card creation functions
+        function createMemoryCard(memory) {
+            const priorityClass = `priority-${memory.priority}`;
+            const typeIcon = {
+                'note': 'fas fa-sticky-note',
+                'idea': 'fas fa-lightbulb',
+                'experience': 'fas fa-heart',
+                'reminder': 'fas fa-bell',
+                'task': 'fas fa-tasks',
+                'goal': 'fas fa-target'
+            }[memory.type] || 'fas fa-memory';
+
+            return `
+                <div class="memory-card bg-white border rounded-lg p-4 ${priorityClass}">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start space-x-3">
+                            <i class="${typeIcon} text-purple-600 mt-1"></i>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800">${memory.title || 'Untitled Memory'}</h4>
+                                <p class="text-gray-600 text-sm mt-1">${memory.content}</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span><i class="fas fa-tag mr-1"></i>${memory.type}</span>
+                                    <span><i class="fas fa-flag mr-1"></i>${memory.priority}</span>
+                                    <span><i class="fas fa-calendar mr-1"></i>${new Date(memory.created_at).toLocaleDateString()}</span>
+                                </div>
+                                ${memory.tags.length > 0 ? `
+                                    <div class="mt-2">
+                                        ${memory.tags.map(tag => `
+                                            <span class="inline-block bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full mr-1">${tag}</span>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createGoalCard(goal) {
+            const statusColors = {
+                'not_started': 'bg-gray-100 text-gray-800',
+                'in_progress': 'bg-blue-100 text-blue-800',
+                'completed': 'bg-green-100 text-green-800',
+                'paused': 'bg-yellow-100 text-yellow-800',
+                'cancelled': 'bg-red-100 text-red-800'
+            };
+
+            return `
+                <div class="memory-card bg-white border rounded-lg p-4">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-target text-blue-600 mt-1"></i>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800">${goal.title}</h4>
+                                <p class="text-gray-600 text-sm mt-1">${goal.description}</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span class="${statusColors[goal.status]} px-2 py-1 rounded-full">${goal.status.replace('_', ' ')}</span>
+                                    <span><i class="fas fa-flag mr-1"></i>${goal.priority}</span>
+                                    ${goal.target_date ? `<span><i class="fas fa-calendar mr-1"></i>${new Date(goal.target_date).toLocaleDateString()}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="updateGoalStatus('${goal.id}', 'in_progress')" class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button onclick="updateGoalStatus('${goal.id}', 'completed')" class="text-green-600 hover:text-green-800">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createTaskCard(task) {
+            const priorityClass = `priority-${task.priority}`;
+            const isOverdue = task.due_date && new Date(task.due_date) < new Date() && !task.completed;
+
+            return `
+                <div class="memory-card bg-white border rounded-lg p-4 ${priorityClass} ${isOverdue ? 'border-red-300 bg-red-50' : ''}">
+                    <div class="flex items-start justify-between">
+                        <div class="flex items-start space-x-3">
+                            <i class="fas fa-tasks text-green-600 mt-1"></i>
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800 ${task.completed ? 'line-through text-gray-500' : ''}">${task.title}</h4>
+                                <p class="text-gray-600 text-sm mt-1">${task.description}</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span><i class="fas fa-flag mr-1"></i>${task.priority}</span>
+                                    ${task.due_date ? `<span class="${isOverdue ? 'text-red-600' : ''}"><i class="fas fa-calendar mr-1"></i>${new Date(task.due_date).toLocaleDateString()}</span>` : ''}
+                                    ${isOverdue ? '<span class="text-red-600 font-semibold">OVERDUE</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            ${!task.completed ? `
+                                <button onclick="completeTask('${task.id}')" class="text-green-600 hover:text-green-800">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Task and goal management
+        async function completeTask(taskId) {
+            try {
+                const response = await fetch(`/api/task/${taskId}/complete`, {
+                    method: 'PUT'
+                });
+
+                if (response.ok) {
+                    showMessage('success', 'Task completed!');
+                    loadDashboard();
+                    loadTasks();
+                } else {
+                    throw new Error('Failed to complete task');
+                }
+            } catch (error) {
+                console.error('Complete task error:', error);
+                showMessage('error', 'Failed to complete task');
+            }
+        }
+
+        async function updateGoalStatus(goalId, status) {
+            try {
+                const formData = new FormData();
+                formData.append('status', status);
+
+                const response = await fetch(`/api/goal/${goalId}/status`, {
+                    method: 'PUT',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showMessage('success', 'Goal status updated!');
+                    loadDashboard();
+                    loadGoals();
+                } else {
+                    throw new Error('Failed to update goal status');
+                }
+            } catch (error) {
+                console.error('Update goal error:', error);
+                showMessage('error', 'Failed to update goal status');
+            }
+        }
+
+        // Utility functions
+        function showLoading(show) {
+            if (show) {
+                loadingOverlay.classList.remove('hidden');
+            } else {
+                loadingOverlay.classList.add('hidden');
+            }
+        }
+
+        function showMessage(type, message) {
+            const alertClass = type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `fixed top-4 right-4 ${alertClass} px-6 py-3 rounded-lg shadow-lg z-50 fade-in`;
+            alertDiv.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboard();
+            loadMemories();
+        });
+    </script>
+</body>
+</html>
