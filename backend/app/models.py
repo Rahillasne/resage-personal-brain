@@ -37,6 +37,9 @@ class PersonalMemory(BaseModel):
     context: Dict[str, Any] = {}  # Additional context like location, mood, etc.
     related_memories: List[str] = []  # IDs of related memories
     embeddings: Optional[List[float]] = None
+    access_count: int = 0
+    last_accessed: Optional[datetime] = None
+    predicted_score: float = 0.0
 
 class PersonalGoal(BaseModel):
     id: str
@@ -95,3 +98,41 @@ class PersonalDashboard(BaseModel):
     insights: List[MemoryInsight]
     memory_stats: Dict[str, Any]
     goal_progress: Dict[str, float]
+
+
+class ContextLogEntry(BaseModel):
+    id: str
+    user_id: str
+    query: str
+    timestamp: datetime
+    response_time: float
+    memory_ids: List[str] = []
+    query_topic: Optional[str] = None
+
+
+class CachePerformanceMetric(BaseModel):
+    id: str
+    user_id: str
+    timestamp: datetime
+    cache_level: str
+    hit: bool
+    response_time: float
+    traditional_response_time: Optional[float] = None
+    savings: Optional[float] = None
+
+
+class PredictedContext(BaseModel):
+    memory_id: str
+    score: float
+    explanation: Optional[str] = None
+    confidence: Optional[float] = None
+    matched: bool = False
+
+
+class ContextFingerprint(BaseModel):
+    user_id: str
+    timestamp: datetime
+    time_of_day: str
+    recent_topics: List[str]
+    mood: Optional[str] = None
+    matching_sessions: int = 0
