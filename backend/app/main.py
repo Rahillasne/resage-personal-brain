@@ -10,6 +10,9 @@ import uuid
 
 from .database import get_database
 from .memory_service import PersonalMemoryService
+from .auth_service import GoogleAuthService
+from .gmail_service import GmailService
+from .calendar_service import GoogleCalendarService
 from .models import (
     PersonalMemory, PersonalGoal, PersonalTask, MemoryQuery, 
     MemoryType, Priority, GoalStatus, PersonalDashboard
@@ -35,6 +38,9 @@ app.add_middleware(
 
 # Initialize services
 memory_service = PersonalMemoryService()
+auth_service = GoogleAuthService()
+gmail_service = GmailService()
+calendar_service = GoogleCalendarService()
 
 @app.on_event("startup")
 async def startup_event():
@@ -258,6 +264,218 @@ async def update_goal_status(goal_id: str, status: str = Form(...)):
             raise HTTPException(status_code=404, detail="Goal not found")
         
         return {"message": "Goal status updated successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Google Authentication endpoints
+@app.get("/auth/google/login")
+async def google_login(user_id: str = "default"):
+    """Initiate Google OAuth login"""
+    try:
+        auth_result = auth_service.get_authorization_url(user_id)
+        return auth_result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/auth/google/callback")
+async def google_callback(code: str, state: str):
+    """Handle Google OAuth callback"""
+    try:
+        result = auth_service.handle_callback(code, state)
+        if "error" in result:
+            raise HTTPException(status_code=400, detail=result["error"])
+        
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/auth/status")
+async def get_auth_status(user_id: str = "default"):
+    """Get current authentication status"""
+    try:
+        return auth_service.get_auth_status(user_id)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/auth/revoke")
+async def revoke_access(user_id: str = "default"):
+    """Revoke Google access"""
+    try:
+        success = auth_service.revoke_access(user_id)
+        return {"success": success, "message": "Access revoked successfully" if success else "Failed to revoke access"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Gmail endpoints
+@app.get("/api/gmail/emails")
+async def get_recent_emails(max_results: int = 20, days_back: int = 7, user_id: str = "default"):
+    """Get recent emails from Gmail"""
+    try:
+        await gmail_service.initialize(user_id)
+        emails = await gmail_service.get_recent_emails(max_results, days_back)
+        return {"emails": emails, "count": len(emails)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/gmail/extract-tasks")
+async def extract_tasks_from_emails(max_results: int = 20, days_back: int = 7, user_id: str = "default"):
+    """Extract tasks and deadlines from recent emails"""
+    try:
+        await gmail_service.initialize(user_id)
+        emails = await gmail_service.get_recent_emails(max_results, days_back)
+        extracted_data = await gmail_service.extract_tasks_from_emails(emails)
+        return extracted_data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/gmail/analyze-sentiment")
+async def analyze_email_sentiment(max_results: int = 20, days_back: int = 7, user_id: str = "default"):
+    """Analyze sentiment and urgency of recent emails"""
+    try:
+        await gmail_service.initialize(user_id)
+        emails = await gmail_service.get_recent_emails(max_results, days_back)
+        analysis = await gmail_service.analyze_email_sentiment(emails)
+        return analysis
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/gmail/search")
+async def search_emails(query: str, max_results: int = 10, user_id: str = "default"):
+    """Search emails by query"""
+    try:
+        await gmail_service.initialize(user_id)
+        emails = await gmail_service.search_emails(query, max_results)
+        return {"emails": emails, "query": query, "count": len(emails)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/gmail/stats")
+async def get_email_stats(user_id: str = "default"):
+    """Get email statistics"""
+    try:
+        await gmail_service.initialize(user_id)
+        stats = await gmail_service.get_email_stats()
+        return stats
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/gmail/mark-read/{message_id}")
+async def mark_email_as_read(message_id: str, user_id: str = "default"):
+    """Mark an email as read"""
+    try:
+        await gmail_service.initialize(user_id)
+        success = await gmail_service.mark_as_read(message_id)
+        return {"success": success, "message": "Email marked as read" if success else "Failed to mark email as read"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/gmail/create-draft-reply")
+async def create_draft_reply(message_id: str = Form(...), reply_content: str = Form(...), user_id: str = "default"):
+    """Create a draft reply to an email"""
+    try:
+        await gmail_service.initialize(user_id)
+        draft_id = await gmail_service.create_draft_reply(message_id, reply_content)
+        return {"draft_id": draft_id, "message": "Draft reply created successfully" if draft_id else "Failed to create draft reply"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Calendar endpoints
+@app.get("/api/calendar/events")
+async def get_upcoming_events(days_ahead: int = 7, user_id: str = "default"):
+    """Get upcoming calendar events"""
+    try:
+        await calendar_service.initialize(user_id)
+        events = await calendar_service.get_upcoming_events(days_ahead)
+        return {"events": events, "count": len(events)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/calendar/create-reminder")
+async def create_calendar_reminder(
+    title: str = Form(...),
+    description: str = Form(...),
+    start_time: str = Form(...),
+    reminder_minutes: int = Form(15),
+    user_id: str = "default"
+):
+    """Create a calendar reminder"""
+    try:
+        await calendar_service.initialize(user_id)
+        start_dt = datetime.fromisoformat(start_time)
+        event_id = await calendar_service.create_reminder_event(title, description, start_dt, None, reminder_minutes)
+        return {"event_id": event_id, "message": "Reminder created successfully" if event_id else "Failed to create reminder"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/calendar/create-task-reminder")
+async def create_task_reminder(
+    task_title: str = Form(...),
+    due_date: str = Form(...),
+    email_context: str = Form(""),
+    priority: str = Form("medium"),
+    user_id: str = "default"
+):
+    """Create a task reminder in calendar"""
+    try:
+        await calendar_service.initialize(user_id)
+        due_dt = datetime.fromisoformat(due_date)
+        event_id = await calendar_service.create_task_reminder(task_title, due_dt, email_context, priority)
+        return {"event_id": event_id, "message": "Task reminder created successfully" if event_id else "Failed to create task reminder"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/calendar/intelligent-reminders")
+async def create_intelligent_reminders(user_id: str = "default"):
+    """Create intelligent reminders based on recent emails"""
+    try:
+        # First get tasks from emails
+        await gmail_service.initialize(user_id)
+        emails = await gmail_service.get_recent_emails(20, 7)
+        tasks_data = await gmail_service.extract_tasks_from_emails(emails)
+        
+        # Then create calendar reminders
+        await calendar_service.initialize(user_id)
+        calendar_result = await calendar_service.create_intelligent_reminders(tasks_data)
+        
+        return {
+            "email_analysis": tasks_data,
+            "calendar_result": calendar_result,
+            "message": "Intelligent reminders created successfully"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.delete("/api/calendar/events/{event_id}")
+async def delete_calendar_event(event_id: str, user_id: str = "default"):
+    """Delete a calendar event"""
+    try:
+        await calendar_service.initialize(user_id)
+        success = await calendar_service.delete_event(event_id)
+        return {"success": success, "message": "Event deleted successfully" if success else "Failed to delete event"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/calendar/free-time")
+async def find_free_time(duration_minutes: int = 60, days_ahead: int = 7, user_id: str = "default"):
+    """Find free time slots in calendar"""
+    try:
+        await calendar_service.initialize(user_id)
+        free_slots = await calendar_service.find_free_time(duration_minutes, days_ahead)
+        return {"free_slots": free_slots, "count": len(free_slots)}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/calendar/focus-time")
+async def create_focus_time_block(
+    task_title: str = Form(...),
+    duration_minutes: int = Form(60),
+    user_id: str = "default"
+):
+    """Create a focus time block for a task"""
+    try:
+        await calendar_service.initialize(user_id)
+        event_id = await calendar_service.create_focus_time_block(task_title, duration_minutes)
+        return {"event_id": event_id, "message": "Focus time block created successfully" if event_id else "Failed to create focus time block"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

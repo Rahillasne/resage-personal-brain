@@ -48,6 +48,20 @@
                     <span class="text-sm bg-white bg-opacity-20 px-2 py-1 rounded-full">Second Brain</span>
                 </div>
                 <div class="flex items-center space-x-4">
+                    <!-- Google Integration Status -->
+                    <div id="googleStatus" class="hidden">
+                        <div class="flex items-center space-x-2 bg-white bg-opacity-20 px-3 py-2 rounded-lg">
+                            <img id="userAvatar" class="w-6 h-6 rounded-full" alt="User">
+                            <span id="userEmail" class="text-sm"></span>
+                            <button id="disconnectBtn" class="text-xs hover:underline">Disconnect</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Google Login Button -->
+                    <button id="googleLoginBtn" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                        <i class="fab fa-google mr-2"></i>Connect Google
+                    </button>
+                    
                     <button id="addMemoryBtn" class="bg-white text-purple-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">
                         <i class="fas fa-plus mr-2"></i>Add Memory
                     </button>
@@ -136,6 +150,12 @@
                     <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="search">
                         <i class="fas fa-search mr-2"></i>Search
                     </button>
+                    <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="gmail">
+                        <i class="fas fa-envelope mr-2"></i>Gmail
+                    </button>
+                    <button class="tab-btn py-4 px-2 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="calendar">
+                        <i class="fas fa-calendar mr-2"></i>Calendar
+                    </button>
                 </nav>
             </div>
 
@@ -193,6 +213,91 @@
                 </div>
                 <div id="searchResults" class="space-y-4">
                     <!-- Search results will be displayed here -->
+                </div>
+            </div>
+
+            <!-- Gmail Tab -->
+            <div id="gmailTab" class="tab-content p-6 hidden">
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Gmail Integration</h3>
+                    <div id="gmailNotConnected" class="text-center py-8">
+                        <i class="fas fa-envelope text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-4">Connect your Google account to access Gmail features</p>
+                        <button id="connectGmailBtn" class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition-colors">
+                            <i class="fab fa-google mr-2"></i>Connect Gmail
+                        </button>
+                    </div>
+                    <div id="gmailConnected" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <button id="loadEmailsBtn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                <i class="fas fa-sync mr-2"></i>Load Recent Emails
+                            </button>
+                            <button id="extractTasksBtn" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors">
+                                <i class="fas fa-tasks mr-2"></i>Extract Tasks
+                            </button>
+                            <button id="analyzeEmailsBtn" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                                <i class="fas fa-chart-line mr-2"></i>Analyze Emails
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">Recent Emails</h4>
+                                <div id="emailList" class="space-y-3 max-h-96 overflow-y-auto">
+                                    <!-- Emails will be loaded here -->
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Extracted Tasks</h4>
+                                <div id="extractedTasks" class="space-y-3 max-h-96 overflow-y-auto">
+                                    <!-- Extracted tasks will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar Tab -->
+            <div id="calendarTab" class="tab-content p-6 hidden">
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Calendar Integration</h3>
+                    <div id="calendarNotConnected" class="text-center py-8">
+                        <i class="fas fa-calendar text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-4">Connect your Google account to access Calendar features</p>
+                        <button id="connectCalendarBtn" class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition-colors">
+                            <i class="fab fa-google mr-2"></i>Connect Calendar
+                        </button>
+                    </div>
+                    <div id="calendarConnected" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                            <button id="loadEventsBtn" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                                <i class="fas fa-sync mr-2"></i>Load Events
+                            </button>
+                            <button id="createReminderBtn" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors">
+                                <i class="fas fa-plus mr-2"></i>Create Reminder
+                            </button>
+                            <button id="intelligentRemindersBtn" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                                <i class="fas fa-brain mr-2"></i>Smart Reminders
+                            </button>
+                            <button id="findFreeTimeBtn" class="bg-orange-500 text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                                <i class="fas fa-clock mr-2"></i>Find Free Time
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">Upcoming Events</h4>
+                                <div id="eventsList" class="space-y-3 max-h-96 overflow-y-auto">
+                                    <!-- Events will be loaded here -->
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Free Time Slots</h4>
+                                <div id="freeTimeSlots" class="space-y-3 max-h-96 overflow-y-auto">
+                                    <!-- Free time slots will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -890,10 +995,373 @@
             }, 3000);
         }
 
+        // Google Authentication Functions
+        let isGoogleAuthenticated = false;
+        let userInfo = null;
+
+        async function checkAuthStatus() {
+            try {
+                const response = await fetch('/auth/status');
+                const result = await response.json();
+                
+                if (result.authenticated) {
+                    isGoogleAuthenticated = true;
+                    userInfo = result.user_info;
+                    updateAuthUI(true);
+                } else {
+                    isGoogleAuthenticated = false;
+                    updateAuthUI(false);
+                }
+            } catch (error) {
+                console.error('Auth status check error:', error);
+                updateAuthUI(false);
+            }
+        }
+
+        function updateAuthUI(authenticated) {
+            const googleLoginBtn = document.getElementById('googleLoginBtn');
+            const googleStatus = document.getElementById('googleStatus');
+            const gmailNotConnected = document.getElementById('gmailNotConnected');
+            const gmailConnected = document.getElementById('gmailConnected');
+            const calendarNotConnected = document.getElementById('calendarNotConnected');
+            const calendarConnected = document.getElementById('calendarConnected');
+            
+            if (authenticated && userInfo) {
+                googleLoginBtn.classList.add('hidden');
+                googleStatus.classList.remove('hidden');
+                
+                const userAvatar = document.getElementById('userAvatar');
+                const userEmail = document.getElementById('userEmail');
+                
+                if (userInfo.picture) userAvatar.src = userInfo.picture;
+                if (userInfo.email) userEmail.textContent = userInfo.email;
+                
+                // Update Gmail tab
+                gmailNotConnected.classList.add('hidden');
+                gmailConnected.classList.remove('hidden');
+                
+                // Update Calendar tab
+                calendarNotConnected.classList.add('hidden');
+                calendarConnected.classList.remove('hidden');
+            } else {
+                googleLoginBtn.classList.remove('hidden');
+                googleStatus.classList.add('hidden');
+                
+                // Update Gmail tab
+                gmailNotConnected.classList.remove('hidden');
+                gmailConnected.classList.add('hidden');
+                
+                // Update Calendar tab
+                calendarNotConnected.classList.remove('hidden');
+                calendarConnected.classList.add('hidden');
+            }
+        }
+
+        async function initiateGoogleLogin() {
+            try {
+                showLoading(true);
+                const response = await fetch('/auth/google/login');
+                const result = await response.json();
+                
+                if (result.auth_url) {
+                    window.open(result.auth_url, 'googleAuth', 'width=500,height=600');
+                    
+                    // Poll for authentication completion
+                    const checkAuth = setInterval(async () => {
+                        try {
+                            const statusResponse = await fetch('/auth/status');
+                            const statusResult = await statusResponse.json();
+                            
+                            if (statusResult.authenticated) {
+                                clearInterval(checkAuth);
+                                showLoading(false);
+                                showMessage('success', 'Successfully connected to Google!');
+                                checkAuthStatus();
+                            }
+                        } catch (error) {
+                            console.error('Polling error:', error);
+                        }
+                    }, 2000);
+                    
+                    // Stop polling after 5 minutes
+                    setTimeout(() => {
+                        clearInterval(checkAuth);
+                        showLoading(false);
+                    }, 300000);
+                } else {
+                    throw new Error(result.error || 'Failed to get authorization URL');
+                }
+            } catch (error) {
+                console.error('Google login error:', error);
+                showLoading(false);
+                showMessage('error', 'Failed to connect to Google');
+            }
+        }
+
+        async function disconnectGoogle() {
+            try {
+                showLoading(true);
+                const response = await fetch('/auth/revoke', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    isGoogleAuthenticated = false;
+                    userInfo = null;
+                    updateAuthUI(false);
+                    showMessage('success', 'Disconnected from Google');
+                } else {
+                    throw new Error('Failed to disconnect');
+                }
+            } catch (error) {
+                console.error('Disconnect error:', error);
+                showMessage('error', 'Failed to disconnect from Google');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Gmail Functions
+        async function loadRecentEmails() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/gmail/emails?max_results=10');
+                const result = await response.json();
+                
+                displayEmails(result.emails || []);
+                showMessage('success', `Loaded ${result.count || 0} emails`);
+            } catch (error) {
+                console.error('Load emails error:', error);
+                showMessage('error', 'Failed to load emails');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayEmails(emails) {
+            const emailList = document.getElementById('emailList');
+            emailList.innerHTML = '';
+            
+            if (!emails.length) {
+                emailList.innerHTML = '<p class="text-gray-500 text-center py-4">No emails found</p>';
+                return;
+            }
+            
+            emails.forEach(email => {
+                const emailDiv = document.createElement('div');
+                emailDiv.className = 'border border-gray-200 rounded-lg p-3 hover:bg-gray-50';
+                emailDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h5 class="font-medium text-sm">${email.subject}</h5>
+                        <span class="text-xs text-gray-500">${new Date(email.date).toLocaleDateString()}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-1">From: ${email.sender}</p>
+                    <p class="text-xs text-gray-700">${email.snippet}</p>
+                `;
+                emailList.appendChild(emailDiv);
+            });
+        }
+
+        async function extractTasksFromEmails() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/gmail/extract-tasks', { method: 'POST' });
+                const result = await response.json();
+                
+                displayExtractedTasks(result);
+                showMessage('success', `Extracted ${result.tasks?.length || 0} tasks from emails`);
+            } catch (error) {
+                console.error('Extract tasks error:', error);
+                showMessage('error', 'Failed to extract tasks from emails');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayExtractedTasks(data) {
+            const extractedTasks = document.getElementById('extractedTasks');
+            extractedTasks.innerHTML = '';
+            
+            const tasks = data.tasks || [];
+            const deadlines = data.deadlines || [];
+            const actionItems = data.action_items || [];
+            
+            if (!tasks.length && !deadlines.length && !actionItems.length) {
+                extractedTasks.innerHTML = '<p class="text-gray-500 text-center py-4">No tasks extracted</p>';
+                return;
+            }
+            
+            // Display tasks
+            if (tasks.length) {
+                const tasksSection = document.createElement('div');
+                tasksSection.innerHTML = '<h5 class="font-medium mb-2">Tasks:</h5>';
+                tasks.forEach(task => {
+                    const taskDiv = document.createElement('div');
+                    taskDiv.className = `border-l-4 border-${task.priority === 'high' ? 'red' : task.priority === 'medium' ? 'yellow' : 'green'}-500 pl-3 mb-2`;
+                    taskDiv.innerHTML = `
+                        <p class="text-sm font-medium">${task.title}</p>
+                        <p class="text-xs text-gray-600">${task.description}</p>
+                        <p class="text-xs text-gray-500">From: ${task.source_email}</p>
+                    `;
+                    tasksSection.appendChild(taskDiv);
+                });
+                extractedTasks.appendChild(tasksSection);
+            }
+            
+            // Display deadlines
+            if (deadlines.length) {
+                const deadlinesSection = document.createElement('div');
+                deadlinesSection.innerHTML = '<h5 class="font-medium mb-2 mt-4">Deadlines:</h5>';
+                deadlines.forEach(deadline => {
+                    const deadlineDiv = document.createElement('div');
+                    deadlineDiv.className = 'border-l-4 border-red-500 pl-3 mb-2';
+                    deadlineDiv.innerHTML = `
+                        <p class="text-sm font-medium">${deadline.task}</p>
+                        <p class="text-xs text-gray-600">Due: ${new Date(deadline.deadline).toLocaleDateString()}</p>
+                        <p class="text-xs text-gray-500">Priority: ${deadline.priority}</p>
+                    `;
+                    deadlinesSection.appendChild(deadlineDiv);
+                });
+                extractedTasks.appendChild(deadlinesSection);
+            }
+        }
+
+        async function analyzeEmails() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/gmail/analyze-sentiment', { method: 'POST' });
+                const result = await response.json();
+                
+                showMessage('success', `Analyzed emails. Found ${result.urgency_count || 0} urgent emails`);
+                console.log('Email analysis:', result);
+            } catch (error) {
+                console.error('Analyze emails error:', error);
+                showMessage('error', 'Failed to analyze emails');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Calendar Functions
+        async function loadUpcomingEvents() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/calendar/events');
+                const result = await response.json();
+                
+                displayEvents(result.events || []);
+                showMessage('success', `Loaded ${result.count || 0} upcoming events`);
+            } catch (error) {
+                console.error('Load events error:', error);
+                showMessage('error', 'Failed to load calendar events');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayEvents(events) {
+            const eventsList = document.getElementById('eventsList');
+            eventsList.innerHTML = '';
+            
+            if (!events.length) {
+                eventsList.innerHTML = '<p class="text-gray-500 text-center py-4">No upcoming events</p>';
+                return;
+            }
+            
+            events.forEach(event => {
+                const eventDiv = document.createElement('div');
+                eventDiv.className = 'border border-gray-200 rounded-lg p-3 hover:bg-gray-50';
+                eventDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h5 class="font-medium text-sm">${event.title}</h5>
+                        <span class="text-xs text-gray-500">${new Date(event.start).toLocaleDateString()}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-1">${event.description || 'No description'}</p>
+                    ${event.location ? `<p class="text-xs text-gray-500">📍 ${event.location}</p>` : ''}
+                `;
+                eventsList.appendChild(eventDiv);
+            });
+        }
+
+        async function createIntelligentReminders() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/calendar/intelligent-reminders', { method: 'POST' });
+                const result = await response.json();
+                
+                showMessage('success', result.message || 'Created intelligent reminders');
+                console.log('Intelligent reminders:', result);
+            } catch (error) {
+                console.error('Create intelligent reminders error:', error);
+                showMessage('error', 'Failed to create intelligent reminders');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function findFreeTime() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/calendar/free-time');
+                const result = await response.json();
+                
+                displayFreeTimeSlots(result.free_slots || []);
+                showMessage('success', `Found ${result.count || 0} free time slots`);
+            } catch (error) {
+                console.error('Find free time error:', error);
+                showMessage('error', 'Failed to find free time');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function displayFreeTimeSlots(slots) {
+            const freeTimeSlots = document.getElementById('freeTimeSlots');
+            freeTimeSlots.innerHTML = '';
+            
+            if (!slots.length) {
+                freeTimeSlots.innerHTML = '<p class="text-gray-500 text-center py-4">No free time slots found</p>';
+                return;
+            }
+            
+            slots.forEach(slot => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'border border-green-200 rounded-lg p-3 bg-green-50';
+                const startTime = new Date(slot.start);
+                const endTime = new Date(slot.end);
+                slotDiv.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <p class="text-sm font-medium">${startTime.toLocaleDateString()}</p>
+                            <p class="text-xs text-gray-600">${startTime.toLocaleTimeString()} - ${endTime.toLocaleTimeString()}</p>
+                        </div>
+                        <span class="text-xs bg-green-200 px-2 py-1 rounded">${slot.duration_minutes} min</span>
+                    </div>
+                `;
+                freeTimeSlots.appendChild(slotDiv);
+            });
+        }
+
+        // Event Listeners for Google Integration
+        document.getElementById('googleLoginBtn').addEventListener('click', initiateGoogleLogin);
+        document.getElementById('disconnectBtn').addEventListener('click', disconnectGoogle);
+        document.getElementById('connectGmailBtn').addEventListener('click', initiateGoogleLogin);
+        document.getElementById('connectCalendarBtn').addEventListener('click', initiateGoogleLogin);
+        
+        // Gmail event listeners
+        document.getElementById('loadEmailsBtn').addEventListener('click', loadRecentEmails);
+        document.getElementById('extractTasksBtn').addEventListener('click', extractTasksFromEmails);
+        document.getElementById('analyzeEmailsBtn').addEventListener('click', analyzeEmails);
+        
+        // Calendar event listeners
+        document.getElementById('loadEventsBtn').addEventListener('click', loadUpcomingEvents);
+        document.getElementById('intelligentRemindersBtn').addEventListener('click', createIntelligentReminders);
+        document.getElementById('findFreeTimeBtn').addEventListener('click', findFreeTime);
+
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             loadDashboard();
             loadMemories();
+            checkAuthStatus(); // Check Google authentication status on load
         });
     </script>
 </body>
